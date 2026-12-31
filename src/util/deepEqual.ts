@@ -1,4 +1,9 @@
 function deepEqual(object1: any, object2: any) {
+  // Files have no enumerable content. The edit form shares unchanged File instances.
+  if (object1 instanceof File || object2 instanceof File) {
+    return object1 === object2
+  }
+
   const keys1 = Object.keys(object1)
   const keys2 = Object.keys(object2)
 

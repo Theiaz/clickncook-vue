@@ -41,16 +41,18 @@ async function addImages(event: Event) {
     return
   }
 
-  if (config.enableImageCompression) {
-    const compressedImages = await compressImages(target.files)
-    if (compressedImages && compressedImages.length > 0) {
-      files.value.push(...compressedImages)
-      emit('update:modelValue', files.value)
-    }
-  } else {
-    files.value.push(...target.files)
-    emit('update:modelValue', files.value)
+  const selected = config.enableImageCompression ? await compressImages(target.files) : target.files
+  if (!selected.length) {
+    return
   }
+
+  // Storage upserts by filename. Replace the file without moving its carousel position.
+  const byName = new Map(files.value.map((file) => [file.name, file]))
+  for (const file of selected) {
+    byName.set(file.name, file)
+  }
+  files.value = Array.from(byName.values())
+  emit('update:modelValue', files.value)
 }
 
 function deleteImage(file: File) {
